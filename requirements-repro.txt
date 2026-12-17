@@ -1,0 +1,18 @@
+# Install PyTorch 2.6.0+cu124 from the CUDA 12.4 index first.
+rectools[torch]==0.13.0
+pytorch-lightning==2.5.1
+torchmetrics==1.6.3
+lightning-utilities==0.15.3
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.12.0
+matplotlib==3.10.0
+scikit-learn==1.6.1
+pydantic==2.13.5
+implicit==0.7.3
+PyYAML==6.0.3
+threadpoolctl==3.5.0
+requests==2.27.1
+attrs==23.2.0
+fastparquet==2026.11.0
+

@@ -1,0 +1,10 @@
+host,card,group,model,seed,attempt,workers,kind
+A,0,Kion,C,32,2,2,main
+A,1,ML20,B,32,1,2,main
+B,0,ML20,C,32,1,2,main
+A,free,BA,B,32,4,0,stability
+A,free,BA,C,32,2,0,stability
+A,free,BA,B,42,1,0,stability
+A,free,BA,C,42,1,0,stability
+A,free,BA,B,52,1,0,stability
+A,free,BA,C,52,1,0,stability

@@ -1,0 +1,35 @@
+{
+  "beeradvocate_r": {
+    "archive_sha256": "f790c052118411d388e624b6b483bd72d929e4cf0a8174822b897c8ce4dfe368",
+    "train": {
+      "rows": 1452011,
+      "sha256": "b1a35dea9904f106af73f0eb9fc452a2b827799cb993e4ad4127c8cca54a9c69"
+    },
+    "holdout": {
+      "rows": 41892,
+      "sha256": "f61ea319cd2133cd590db569b298c3cb0119b03272da90b2dce1a130197cb4bd"
+    }
+  },
+  "kion_r": {
+    "archive_sha256": "eb870bed2d9e48450eefbd5cc1ebca82e4b1435c9e0ca2f8a69d9c806b0d84f6",
+    "train": {
+      "rows": 4344877,
+      "sha256": "4abfc29decbd8367f3c95c1666b7e11217dd631da19e751029e2e8323dab8dbf"
+    },
+    "holdout": {
+      "rows": 520778,
+      "sha256": "1c55d319e2ababdcdd3b489a2dab2e199bb2efecf66d5b7bb1528238b1fa1134"
+    }
+  },
+  "ml_20m": {
+    "archive_sha256": "ee5c965e4df0d5d9a085b510cecbd502f0790d1e205247d49ca109114836eb69",
+    "train": {
+      "rows": 19820002,
+      "sha256": "d61f944992ceb3816b84cf694bbc762bbe93dbf28e2466ea0b91595b4b1177f2"
+    },
+    "holdout": {
+      "rows": 54522,
+      "sha256": "7ecc1d318e059dfc4663d0a918e0ddb1376c121376ecf8f80d33db38d1ee5a80"
+    }
+  }
+}

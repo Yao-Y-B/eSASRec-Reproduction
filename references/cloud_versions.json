@@ -1,0 +1,21 @@
+{
+  "python": "3.12.3",
+  "os": "Ubuntu 22.04.4 LTS",
+  "packages": {
+    "torch": "2.6.0",
+    "torchvision": "0.21.0",
+    "triton": "3.2.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.12.0",
+    "rectools": "0.13.0",
+    "pytorch-lightning": "2.5.1",
+    "torchmetrics": "1.6.3",
+    "pydantic": "2.13.5",
+    "scikit-learn": "1.6.1",
+    "implicit": "0.7.3",
+    "PyYAML": "6.0.3",
+    "fastparquet": "2026.11.0"
+  },
+  "device": "NVIDIA GeForce RTX 4090, 24564 MiB, 595.71.05"
+}

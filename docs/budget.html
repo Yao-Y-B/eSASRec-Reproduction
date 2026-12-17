@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eSASRec 云端租金与关机时间计算表</title>
+<style>
+:root{--ink:#132f42;--sub:#50697a;--paper:white;--teal:#006b65;--line:#d6e1e7;--bg:#f3f7f9}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}main{max-width:1080px;margin:24px auto;padding:0 20px 28px}header,section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;padding:22px 26px}header{background:#123448;color:white;border:0}h1,h2,p{margin:0 0 9px}h1{font-size:26px}h2{font-size:19px}header p{color:#d6e6ed}small,.note{font-size:13px;color:var(--sub)}.note{margin:10px 0 0}.top,.buttons{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.grid,.summary{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}.summary{border-top:1px solid #476578;padding-top:15px;margin-top:16px}.summary span{font-size:13px;color:#d2dee4}.summary strong{display:block;color:#85e3d6;font-size:25px;line-height:1.4}.summary strong.warn{color:#ffcf91}label{color:var(--sub);font-size:13px}button,select,input{font:inherit;background:white;border:1px solid #b4c9d4;color:var(--ink);border-radius:6px;padding:7px 10px}input,select{display:block;width:100%;margin-top:5px;font-weight:600;font-size:15px}button{font-size:14px;cursor:pointer;white-space:nowrap}button:hover{background:#e6f5f3;border-color:#169b8a}button.primary{background:var(--teal);color:white;border:none}button:disabled{opacity:.45}input:invalid{border-color:#c64b1a}table{border-collapse:collapse;width:100%;min-width:660px;font-size:14px}th,td{text-align:right;border-bottom:1px solid #e1e9ed;padding:8px 12px}th{background:#eef4f7;font-weight:600;color:#425b6a}th:first-child,td:first-child{text-align:left}td input{max-width:105px;padding:4px 8px;display:inline;margin:0;text-align:right;font-size:14px}.scroll{overflow:auto;margin-top:12px}.bar{display:flex;align-items:center;min-width:0;padding:3px 0}.bar b{width:105px;font-size:14px}.track{flex:1;background:#eff3f5;height:28px;border-radius:4px;overflow:hidden;position:relative}.track i{display:block;height:100%;background:#28758b;position:absolute;left:0;top:0}.track i.end{background:#9ad1c7}.track s{height:100%;width:2px;background:#0b313e;position:absolute;z-index:3}.track i.late{background:#ce6428}.bar em{font-size:13px;font-style:normal;text-align:right;width:110px}.status{padding:10px 15px;background:#e8f5f1;color:#00594f;border-left:3px solid #008876;margin-top:14px;border-radius:3px}.risk{background:#fff3e5;color:#8c3c0c;border-color:#cb651d}.axis{display:flex;justify-content:space-between;margin:3px 110px 2px 105px;color:#617888;font-size:12px}a{color:#135a78}summary{cursor:pointer;font-size:15px;font-weight:600;margin:12px 0 3px}#bad{color:#ffd5b7;margin:10px 0 0}footer{text-align:center;font-size:13px;color:var(--sub)}
+@media(max-width:740px){main{margin:12px auto;padding:0 10px}section,header{padding:15px}.grid,.summary{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:21px}.summary strong{font-size:20px}.bar b{width:66px;font-size:12px}.bar em{width:88px;font-size:12px}.axis{margin-left:66px;margin-right:88px}.buttons{gap:6px}td,th{padding:6px 8px}}
+@media print{main{margin:0 auto;padding:0}body{font-size:12px}section,header{padding:10px;border-radius:0;break-inside:avoid}*{print-color-adjust:exact}button{display:none}}
+</style>
+<main>
+<header>
+<div class="top"><h1>eSASRec 云端租金与关机时间计算表</h1><span>RTX 4090　双卡甲机 ＋ 单卡乙机</span></div>
+<p>填入整机报价和首台开机时间。所有运算在浏览器内完成，页面不会连接实例、执行训练或设置关机。</p>
+<div class="summary" aria-live="polite"><div><span>按计划上限计费</span><strong id="cost"></strong></div><div><span>预算余量</span><strong id="left"></strong></div><div><span>甲机最晚关机</span><strong id="offa"></strong></div><div><span>乙机最晚关机</span><strong id="offb"></strong></div></div>
+<div id="bad" role="alert"></div>
+</header>
+<section>
+<div class="top"><h2>01　核对整机价格</h2><div class="buttons"><button id="cheap">50 元方案</button><button id="normal">60 元方案</button><button id="reset">恢复默认</button></div></div>
+<div class="grid">
+<label>首台开始计费时间<input id="start" type="time" value="08:00" required></label>
+<label>预算上限（元）<input id="limit" type="number" min="1" max="60" step="0.01" value="60" required></label>
+<label>甲机整机（元 / 小时）<input id="pa" type="number" min="0.001" step="any" max="999" value="4.36" required></label>
+<label>乙机整机（元 / 小时）<input id="pb" type="number" min="0.001" step="any" max="999" value="2.18" required></label>
+<label>甲机开机上限（小时）<input id="ha" type="number" min="1" max="10" step="0.25" value="8" required></label>
+<label>乙机开机上限（小时）<input id="hb" type="number" min="1" max="10" step="0.25" value="9.5" required></label>
+<label>其他预计费用（元）<input id="other" type="number" min="0" step="0.01" value="0" required></label>
+<label>两机准备时间（分钟）<input id="prep" type="number" min="0" max="240" step="1" value="30" required></label>
+</div>
+<div id="money" class="status"></div>
+<p class="note">按两台同时开始计费估算。甲机填双卡合计时价。切换预算方案仅改变预算和开机上限，不覆盖实时报价。关机前固定留出 30 分钟做验证与回传。</p>
+</section>
+<section id="forecast">
+<div class="top"><h2>02　查看三张卡的并行排期</h2><div class="buttons"><button id="baseline">参考轮数</button><button id="stress">主实验按 100 轮</button></div></div>
+<div id="bars"></div>
+<div class="axis"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10 小时</span></div>
+<p class="note">横轴从开机起算。深蓝为主实验，浅绿为甲机先空出的一张卡顺序完成三对重复，竖线为最晚收尾时间。橙色表示预计超过收尾时间。图中最多显示 10 小时。</p>
+<div class="scroll"><table>
+<thead><tr><th>任务</th><th>预计总轮数</th><th>每轮秒数</th><th>训练时长</th><th>预计结束</th></tr></thead>
+<tbody id="models"></tbody></table></div>
+<div class="grid"><label>时长预留（%）<input id="extra" required type="number" min="0" max="100" value="15"></label><label>稳定性每次训练轮数<input id="baepoch" required type="number" min="1" max="100" value="30"></label><label>标准层（秒 / 轮）<input id="ba1" required type="number" min="0.1" max="5000" step="any" value="15.23"></label><label>LiGR 层（秒 / 轮）<input id="ba2" required type="number" min="0.1" max="5000" step="any" value="18.56"></label></div>
+<div id="timing" class="status"></div>
+<p class="note">ML-20M 速度由 BeerAdvocate 外推。训练三轮后可用实测中位数替换。表内以预计总轮数从开训时刻推算，调节轮数仅用于预测，原训练上限仍为 100 轮。图中已含准备时间，表中结束时刻不含最终 30 分钟回传。</p>
+</section>
+<section>
+<div class="top"><h2>03　九次训练清单</h2><button id="csv" class="primary">下载 CSV 清单</button></div>
+<p class="note">Kion 沿用已经完成的 SASRec+SS 基线。主实验优先，若无法跑完三对重复，按种子成对保留，并如实注明未完成项。任务清单包含建议的运行编号，开机前检查重名。</p>
+<details><summary>核对各组任务与随机种子</summary><div class="scroll"><table><thead><tr><th>运行编号</th><th>数据集</th><th>模型</th><th>种子</th><th>卡位</th><th>用途</th></tr></thead><tbody id="jobs"></tbody></table></div></details>
+</section>
+<footer>离线规划工具　<a href="https://www.autodl.com/docs/price/">AutoDL 计费说明</a>　<a href="https://www.autodl.com/docs/save_money/">关机说明</a>　实际费用以账单为准</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),num=id=>Number($(id).value),yuan=v=>(v<-.000001?'−':'')+'¥'+Math.abs(v).toFixed(2);
+const names=['甲 0　Kion / eSASRec','甲 1　ML-20M / SASRec+SS','乙 0　ML-20M / eSASRec'];
+const jobs=[['Kion-C-32-02','Kion','eSASRec',32,'甲 0','核心对照'],['ML20-B-32-01','ML-20M','SASRec+SS',32,'甲 1','核心对照'],['ML20-C-32-01','ML-20M','eSASRec',32,'乙 0','核心对照']];
+for(let seed of [32,42,52])for(let model of ['B','C'])jobs.push(['BA-'+model+'-'+seed+'-'+(seed===32?(model==='B'?'04':'02'):'01'),'BeerAdvocate',model==='B'?'SASRec+SS':'eSASRec',seed,'甲机同卡','稳定性']);
+$('jobs').innerHTML=jobs.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+$('models').innerHTML=names.map((x,i)=>'<tr><td>'+x+'</td><td><input id="e'+i+'" aria-label="'+x+' 总轮数" required type="number" min="1" max="100" value="'+[95,80,80][i]+'"></td><td><input id="s'+i+'" aria-label="'+x+' 每轮秒数" required type="number" step="any" min="0.01" max="9999" value="'+[215.08,207.96,253.49][i]+'"></td><td id="dur'+i+'"></td><td id="end'+i+'"></td></tr>').join('')+'<tr><td id="repeat">甲机　BeerAdvocate</td><td>2 个模型</td><td>3 个种子</td><td id="dur3"></td><td id="end3"></td></tr>';
+const inputs=Array.from(document.querySelectorAll('input'));
+function message(id,str,bad){$(id).textContent=str;$(id).className=bad?'status risk':'status'}
+function show(){
+let invalid=inputs.some(el=>!el.checkValidity());
+$('bad').textContent=invalid?'请补齐输入并检查有效范围。开机时长按 0.25 小时递增，最长 10 小时。':'';
+if(invalid){for(const id of ['cost','left','offa','offb','timing','money','bars','dur0','dur1','dur2','dur3','end0','end1','end2','end3'])$(id).textContent='—';return}
+let [hh,mm]=$('start').value.split(':').map(Number),start=hh*60+mm;
+function clock(h,up=true){const m=start+(up?Math.ceil(h*60-1e-8):Math.floor(h*60+1e-8)),day=Math.floor(m/1440);return (day===0?'':day===1?'次日 ':'+'+day+'天 ')+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+let ha=num('ha'),hb=num('hb'),ca=num('pa')*ha,cb=num('pb')*hb,cost=ca+cb+num('other'),delta=num('limit')-cost;
+$('cost').textContent=yuan(cost);$('left').textContent=yuan(delta);$('left').className=delta<2?'warn':'';
+$('offa').textContent=clock(ha,false);$('offb').textContent=clock(hb,false);
+message('money','甲机 '+yuan(ca)+'，乙机 '+yuan(cb)+'，另计 '+yuan(num('other'))+'。'+(delta<-.00001?'超出预算 '+yuan(-delta)+'，请缩短时长或改选低价实例。':delta<2?'关机延迟余量不足 2 元，建议缩短开机时间。':'按此时长，甲机在 '+clock(ha-.5,false)+'、乙机在 '+clock(hb-.5,false)+' 前转入收尾。'),delta<2);
+const fac=(1+num('extra')/100)/3600,prep=num('prep')/60,ds=names.map((x,i)=>num('e'+i)*num('s'+i)*fac),ends=ds.map(d=>d+prep),first=ds[0]<=ds[1]?0:1;
+ds.push((num('ba1')+num('ba2'))*num('baepoch')*3*fac);ends.push(ends[first]+ds[3]);
+$('repeat').textContent='甲 '+first+'　BeerAdvocate × 6';
+let bars='';
+for(let i=0;i<4;i++){
+let dead=(i===2?hb:ha)-.5;
+$('dur'+i).textContent=ds[i].toFixed(2)+' 小时';$('end'+i).textContent=clock(ends[i]);
+$('end'+i).style.color=ends[i]>dead?'#aa480d':'#006b65';
+if(i===3)continue;
+let last=i===first?ends[3]:ends[i];
+bars+='<div class="bar"><b>'+['甲机 0 卡','甲机 1 卡','乙机 0 卡'][i]+'</b><div class="track"><i class="'+(ends[i]>dead?'late':'')+'" style="left:'+prep*10+'%;width:'+ds[i]*10+'%"></i>'+(i===first?'<i class="end '+(last>dead?'late':'')+'" style="left:'+ends[i]*10+'%;width:'+ds[3]*10+'%"></i>':'')+'<s style="left:'+dead*10+'%"></s></div><em>'+last.toFixed(2)+' 小时</em></div>';
+}
+$('bars').innerHTML=bars;
+const aMax=Math.max(ends[0],ends[1],ends[3])+.5,bMax=ends[2]+.5;
+const missing=[];if(ends[0]+.5>ha)missing.push('Kion');if(ends[1]+.5>ha)missing.push('ML-20M 标准层');if(bMax>hb)missing.push('ML-20M eSASRec');
+let pairs=Math.min(3,Math.max(0,Math.floor((ha-.5-ends[first])/(ds[3]/3))));
+let msg='含半小时收尾，预计全部结束需 '+Math.max(aMax,bMax).toFixed(2)+' 小时。';
+if(missing.length)msg+=missing.join('、')+' 预计超时。优先保主实验，截止时单列阶段结果。';
+else if(pairs<3)msg+='三项主实验可排入，稳定性预计仅能完成 '+pairs+' 对。';
+else msg+='九次训练预计均可排入，完成即关机时估算费用为 '+yuan(num('pa')*aMax+num('pb')*bMax+num('other'))+'。';
+if(delta<-.00001)msg+=' 排期必须同时满足预算限制。';
+message('timing',msg,missing.length||pairs<3||delta<-.00001);
+}
+function assign(obj){for(let k in obj)$(k).value=obj[k];show()}
+$('normal').onclick=()=>assign({limit:60,ha:8,hb:9.5});$('cheap').onclick=()=>assign({limit:50,ha:7,hb:8});
+$('baseline').onclick=()=>assign({e0:95,e1:80,e2:80});$('stress').onclick=()=>assign({e0:100,e1:100,e2:100});
+$('reset').onclick=()=>{inputs.forEach(el=>el.value=el.defaultValue);show()};
+$('csv').onclick=()=>{const lines=[['运行编号','数据集','模型','随机种子','建议卡位','用途','最多轮数','早停耐心值','数据加载进程','进度','NDCG@10','Coverage@10','核验备注'],...jobs.map((row,i)=>row.concat([100,i<3?50:10,i<3?2:0,'计划中','','','']))];let blob=new Blob(['\uFEFF'+lines.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eSASRec_九次训练清单.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+inputs.forEach(el=>el.addEventListener('input',show));show();
+</script></html>
